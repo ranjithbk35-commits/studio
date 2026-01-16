@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Logo from "@/components/logo";
 import { ArrowRight } from "lucide-react";
-import { LoginForm } from "@/components/auth/login-form";
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find(p => p.id === "hero-image-1");
@@ -22,6 +21,13 @@ export default function Home() {
             prefetch={false}
           >
             Login
+          </Link>
+          <Link
+            href="/auth/register"
+            className="text-sm font-medium hover:underline underline-offset-4"
+            prefetch={false}
+          >
+            Sign Up
           </Link>
         </nav>
       </header>
@@ -48,8 +54,17 @@ export default function Home() {
                     FoodConnect is a platform dedicated to reducing food waste and fighting hunger by connecting those with surplus food to those in need.
                   </p>
                 </div>
-                <div className="w-full max-w-sm">
-                  <LoginForm />
+                <div className="flex flex-col gap-4 sm:flex-row">
+                  <Button asChild size="lg">
+                    <Link href="/donor/dashboard">
+                      I'm a Donor <ArrowRight className="ml-2 h-5 w-5" />
+                    </Link>
+                  </Button>
+                  <Button asChild size="lg" variant="secondary">
+                     <Link href="/collector/dashboard">
+                      I'm a Collector <ArrowRight className="ml-2 h-5 w-5" />
+                    </Link>
+                  </Button>
                 </div>
               </div>
             </div>
