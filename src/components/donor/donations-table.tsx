@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   MoreHorizontal,
   Package,
@@ -53,6 +53,67 @@ interface DonationsTableProps {
   onEdit: (donation: Donation) => void;
   onCancel: (donationId: string) => void;
 }
+
+function DonationTableRow({ donation, onEdit, onCancelClick }: { donation: Donation, onEdit: (d: Donation) => void, onCancelClick: (d: Donation) => void }) {
+  const [formattedDate, setFormattedDate] = useState('');
+
+  useEffect(() => {
+    if (donation.createdAt) {
+      setFormattedDate(format(new Date(donation.createdAt), "PPP"));
+    }
+  }, [donation.createdAt]);
+
+  return (
+    <TableRow>
+      <TableCell className="hidden sm:table-cell">
+        {donation.images && donation.images.length > 0 ? (
+          <img
+            alt="Donation image"
+            className="aspect-square rounded-md object-cover"
+            height="64"
+            src={donation.images[0]}
+            width="64"
+          />
+        ) : (
+          <div className="flex items-center justify-center h-16 w-16 bg-muted rounded-md">
+            <Package className="h-8 w-8 text-muted-foreground" />
+          </div>
+        )}
+      </TableCell>
+      <TableCell className="font-medium capitalize">{donation.foodType}</TableCell>
+      <TableCell>
+        <Badge variant={statusVariant[donation.status]} className="capitalize">
+          {donation.status}
+        </Badge>
+      </TableCell>
+      <TableCell className="hidden md:table-cell capitalize">
+        {donation.quantity} {donation.unit}
+      </TableCell>
+      <TableCell className="hidden md:table-cell">
+        {donation.pickupAddress.street}
+      </TableCell>
+      <TableCell className="hidden md:table-cell">
+        {formattedDate}
+      </TableCell>
+      <TableCell>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button aria-haspopup="true" size="icon" variant="ghost" disabled={donation.status !== 'pending'}>
+              <MoreHorizontal className="h-4 w-4" />
+              <span className="sr-only">Toggle menu</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => onEdit(donation)}>Edit</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onCancelClick(donation)} className="text-destructive focus:bg-destructive/10 focus:text-destructive">Cancel</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TableCell>
+    </TableRow>
+  );
+}
+
 
 export function DonationsTable({ donations, onEdit, onCancel }: DonationsTableProps) {
   const [cancelAlertOpen, setCancelAlertOpen] = useState(false);
@@ -123,53 +184,12 @@ export function DonationsTable({ donations, onEdit, onCancel }: DonationsTablePr
             </TableHeader>
             <TableBody>
               {donations.map((donation) => (
-                <TableRow key={donation.donationId}>
-                  <TableCell className="hidden sm:table-cell">
-                    {donation.images && donation.images.length > 0 ? (
-                      <img
-                        alt="Donation image"
-                        className="aspect-square rounded-md object-cover"
-                        height="64"
-                        src={donation.images[0]}
-                        width="64"
-                      />
-                    ) : (
-                      <div className="flex items-center justify-center h-16 w-16 bg-muted rounded-md">
-                          <Package className="h-8 w-8 text-muted-foreground"/>
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="font-medium capitalize">{donation.foodType}</TableCell>
-                  <TableCell>
-                    <Badge variant={statusVariant[donation.status]} className="capitalize">
-                      {donation.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell capitalize">
-                    {donation.quantity} {donation.unit}
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {donation.pickupAddress.street}
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {format(donation.createdAt, "PPP")}
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button aria-haspopup="true" size="icon" variant="ghost" disabled={donation.status !== 'pending'}>
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onSelect={() => onEdit(donation)}>Edit</DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => handleCancelClick(donation)} className="text-destructive focus:bg-destructive/10 focus:text-destructive">Cancel</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
+                <DonationTableRow 
+                  key={donation.donationId} 
+                  donation={donation} 
+                  onEdit={onEdit} 
+                  onCancelClick={handleCancelClick} 
+                />
               ))}
             </TableBody>
           </Table>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { Donation } from "@/lib/types";
 import { mockDonations } from "@/lib/data";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -15,6 +15,13 @@ import { Truck } from "lucide-react";
 
 function DonationCard({ donation, onSelect, isSelected }: { donation: Donation, onSelect: (id: string | null) => void, isSelected: boolean }) {
     const { toast } = useToast();
+    const [timeAgo, setTimeAgo] = useState('');
+
+    useEffect(() => {
+        if (donation.createdAt) {
+            setTimeAgo(formatDistanceToNow(new Date(donation.createdAt), { addSuffix: true }));
+        }
+    }, [donation.createdAt]);
     
     const handleAccept = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -41,7 +48,7 @@ function DonationCard({ donation, onSelect, isSelected }: { donation: Donation, 
             <CardContent>
                 <p className="font-semibold">{donation.quantity} {donation.unit}</p>
                 <p className="text-sm text-muted-foreground">{donation.pickupAddress.street}</p>
-                <p className="text-sm text-muted-foreground">Posted {formatDistanceToNow(donation.createdAt, { addSuffix: true })}</p>
+                <p className="text-sm text-muted-foreground">Posted {timeAgo}</p>
             </CardContent>
             <CardFooter>
                 <Button className="w-full" onClick={handleAccept}>
