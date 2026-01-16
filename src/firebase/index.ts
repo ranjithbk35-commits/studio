@@ -6,11 +6,11 @@ import { getFirestore, Firestore } from 'firebase/firestore';
 import { firebaseConfig } from './config';
 import {
   FirebaseProvider,
-  FirebaseClientProvider,
   useAuth,
   useFirebaseApp,
   useFirestore,
 } from './provider';
+import { FirebaseClientProvider } from './client-provider';
 import { useUser } from './auth/use-user';
 import { useDoc } from './firestore/use-doc';
 import { useCollection } from './firestore/use-collection';
