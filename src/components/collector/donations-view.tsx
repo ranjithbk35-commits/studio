@@ -127,7 +127,7 @@ export function DonationsView() {
     }, []);
 
     const handleSelect = (id: string | null) => {
-        setSelectedDonationId(id => id === id ? null : id);
+        setSelectedDonationId(prevId => prevId === id ? null : id);
     }
 
     return (

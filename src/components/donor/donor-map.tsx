@@ -45,7 +45,7 @@ export function DonorMap({ donations }: DonorMapProps) {
       >
         {donations.map((donation) => (
           <AdvancedMarker
-            key={donation.donationId}
+            key={donation.id}
             position={donation.pickupAddress.coordinates}
           >
             <Pin />
