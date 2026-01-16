@@ -87,6 +87,7 @@ export function LoginForm() {
                   type="email"
                   placeholder="m@example.com"
                   required
+                  suppressHydrationWarning={true}
               />
           </div>
           <div className="grid gap-2">
@@ -99,7 +100,7 @@ export function LoginForm() {
                       Forgot your password?
                   </Link>
               </div>
-              <Input id="password" name="password" type="password" required />
+              <Input id="password" name="password" type="password" required suppressHydrationWarning={true} />
           </div>
           <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? "Logging in..." : "Login"}
