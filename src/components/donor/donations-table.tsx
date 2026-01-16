@@ -112,6 +112,7 @@ export function DonationsTable({ donations, onEdit, onCancel }: DonationsTablePr
                 <TableHead>Food Type</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="hidden md:table-cell">Quantity</TableHead>
+                <TableHead className="hidden md:table-cell">Location</TableHead>
                 <TableHead className="hidden md:table-cell">
                   Donated On
                 </TableHead>
@@ -146,6 +147,9 @@ export function DonationsTable({ donations, onEdit, onCancel }: DonationsTablePr
                   </TableCell>
                   <TableCell className="hidden md:table-cell capitalize">
                     {donation.quantity} {donation.unit}
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {donation.pickupAddress.street}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     {format(donation.createdAt, "PPP")}
