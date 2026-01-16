@@ -14,6 +14,15 @@ export default function Home() {
         <Link href="#" className="flex items-center justify-center" prefetch={false}>
           <Logo />
         </Link>
+        <nav className="ml-auto flex gap-4 sm:gap-6">
+          <Link
+            href="/auth/login"
+            className="text-sm font-medium hover:underline underline-offset-4"
+            prefetch={false}
+          >
+            Login
+          </Link>
+        </nav>
       </header>
       <main className="flex-1">
         <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48">
