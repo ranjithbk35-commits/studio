@@ -9,11 +9,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { signInWithEmail } from "@/lib/firebase/auth";
+import { useAuth } from "@/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import type { User } from "@/lib/types";
+
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
+  const { firestore } = useAuth();
   const [role, setRole] = useState("donor");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -24,22 +29,47 @@ export function LoginForm() {
     const formData = new FormData(event.currentTarget);
     const email = formData.get("email") as string;
     const password = formData.get("password") as string;
+    
+    if (!firestore) {
+      toast({
+          variant: "destructive",
+          title: "Login Failed",
+          description: "Firebase is not initialized. Please try again later.",
+      });
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await signInWithEmail(email, password);
+      const userCredential = await signInWithEmail(email, password);
+      const user = userCredential.user;
 
-      let returnTo = searchParams.get("returnTo");
-      if (!returnTo) {
-        returnTo = role === 'donor' ? '/donor/dashboard' : '/collector/dashboard';
+      const userDocRef = doc(firestore, "users", user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (userDoc.exists()) {
+        const userProfile = userDoc.data() as User;
+        const userRole = userProfile.role;
+
+        let returnTo = searchParams.get("returnTo");
+        if (!returnTo) {
+          returnTo = userRole === 'donor' ? '/donor/dashboard' : '/collector/dashboard';
+        }
+        router.push(returnTo);
+      } else {
+        throw new Error("User profile not found.");
       }
-      router.push(returnTo);
 
     } catch (error: any) {
       console.error("Login failed:", error);
+      let description = "Invalid credentials. Please try again.";
+      if (error.message === "User profile not found.") {
+        description = "Your user profile could not be found. Please contact support.";
+      }
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: "Invalid credentials. Please try again.",
+        description,
       });
     } finally {
       setIsLoading(false);
