@@ -78,7 +78,7 @@ export function NewDonationDialog({ isOpen, onOpenChange, onSave, donation }: Ne
           sourceType: donation.sourceType,
           pickupAddress: donation.pickupAddress.street,
           // Format Date to 'yyyy-MM-ddTHH:mm'
-          preferredTime: format(donation.preferredTime, "yyyy-MM-dd'T'HH:mm"),
+          preferredTime: format(new Date(donation.preferredTime), "yyyy-MM-dd'T'HH:mm"),
           specialInstructions: donation.specialInstructions || "",
           image: undefined, // Image cannot be pre-filled
         });
@@ -101,7 +101,7 @@ export function NewDonationDialog({ isOpen, onOpenChange, onSave, donation }: Ne
         });
       }
     }
-  }, [isOpen, donation, form]);
+  }, [isOpen, donation]);
 
   function onSubmit(data: DonationFormValues) {
     onSave(data);
