@@ -26,9 +26,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { mockDonations } from "@/lib/data";
 import { format } from "date-fns";
-import type { DonationStatus } from "@/lib/types";
+import type { Donation, DonationStatus } from "@/lib/types";
 
 const statusVariant: Record<DonationStatus, "default" | "secondary" | "destructive" | "outline"> = {
     pending: "secondary",
@@ -39,7 +38,29 @@ const statusVariant: Record<DonationStatus, "default" | "secondary" | "destructi
 }
 
 
-export function DonationsTable() {
+export function DonationsTable({ donations }: { donations: Donation[] }) {
+  if (!donations || donations.length === 0) {
+    return (
+      <Card className="w-full border-0">
+        <CardHeader>
+          <CardTitle>Donation History</CardTitle>
+          <CardDescription>
+            A list of all your food donations.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col items-center justify-center text-center p-8 h-[400px]">
+            <Package className="w-16 h-16 text-muted-foreground" />
+            <h3 className="mt-4 text-lg font-semibold">No donations yet</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Make your first donation to see it here.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className="w-full border-0">
       <CardHeader>
@@ -67,10 +88,10 @@ export function DonationsTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mockDonations.map((donation) => (
+            {donations.map((donation) => (
               <TableRow key={donation.donationId}>
                 <TableCell className="hidden sm:table-cell">
-                  {donation.images.length > 0 ? (
+                  {donation.images && donation.images.length > 0 ? (
                     <img
                       alt="Donation image"
                       className="aspect-square rounded-md object-cover"

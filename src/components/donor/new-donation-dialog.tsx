@@ -54,9 +54,13 @@ const donationFormSchema = z.object({
   image: z.any().optional(),
 });
 
-type DonationFormValues = z.infer<typeof donationFormSchema>;
+export type DonationFormValues = z.infer<typeof donationFormSchema>;
 
-export function NewDonationDialog() {
+interface NewDonationDialogProps {
+  onAddDonation: (data: DonationFormValues) => void;
+}
+
+export function NewDonationDialog({ onAddDonation }: NewDonationDialogProps) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
 
@@ -77,14 +81,16 @@ export function NewDonationDialog() {
 
   useEffect(() => {
     // Set the preferredTime to the user's current local time only on the client
-    const now = new Date();
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-    const localISOString = now.toISOString().slice(0, 16);
-    form.setValue('preferredTime', localISOString);
-  }, [form.setValue]);
+    if (open) {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      const localISOString = now.toISOString().slice(0, 16);
+      form.setValue('preferredTime', localISOString);
+    }
+  }, [open, form]);
 
   function onSubmit(data: DonationFormValues) {
-    console.log(data);
+    onAddDonation(data);
     toast({
       title: "Donation Submitted!",
       description: "Thank you for your generosity. Your donation is now pending.",
