@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Logo from "@/components/logo";
 import { ArrowRight } from "lucide-react";
+import { LoginForm } from "@/components/auth/login-form";
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find(p => p.id === "hero-image-1");
@@ -47,21 +48,8 @@ export default function Home() {
                     FoodConnect is a platform dedicated to reducing food waste and fighting hunger by connecting those with surplus food to those in need.
                   </p>
                 </div>
-                <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Link
-                    href="/donor/dashboard"
-                    className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-8 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-                    prefetch={false}
-                  >
-                    I'm a Donor
-                  </Link>
-                  <Link
-                    href="/collector/dashboard"
-                    className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-8 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-                    prefetch={false}
-                  >
-                    I'm a Collector
-                  </Link>
+                <div className="w-full max-w-sm">
+                  <LoginForm />
                 </div>
               </div>
             </div>
