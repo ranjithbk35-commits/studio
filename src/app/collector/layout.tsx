@@ -19,6 +19,7 @@ import {
 import { UserNav } from "@/components/user-nav";
 import { mockUsers } from "@/lib/data";
 import Logo from "@/components/logo";
+import { SafetyDialog } from "@/components/safety-dialog";
 
 const currentUser = mockUsers.find(u => u.role === 'collector');
 
@@ -72,9 +73,11 @@ export default function CollectorLayout({
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
-                <Button size="sm" className="w-full">
-                  View Guidelines
-                </Button>
+                <SafetyDialog>
+                  <Button size="sm" className="w-full">
+                    View Guidelines
+                  </Button>
+                </SafetyDialog>
               </CardContent>
             </Card>
           </div>

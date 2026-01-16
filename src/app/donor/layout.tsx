@@ -20,6 +20,7 @@ import {
 import { UserNav } from "@/components/user-nav";
 import { mockUsers } from "@/lib/data";
 import Logo from "@/components/logo";
+import { HelpDialog } from "@/components/help-dialog";
 
 // This is a mock authentication check.
 // In a real app, this would involve checking a session cookie or token.
@@ -78,9 +79,11 @@ export default function DonorLayout({
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
-                <Button size="sm" className="w-full">
-                  Contact Support
-                </Button>
+                <HelpDialog>
+                  <Button size="sm" className="w-full">
+                    Contact Support
+                  </Button>
+                </HelpDialog>
               </CardContent>
             </Card>
           </div>
