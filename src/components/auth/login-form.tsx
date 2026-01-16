@@ -19,7 +19,6 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const { firestore } = useAuth();
-  const [role, setRole] = useState("donor");
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -78,7 +77,7 @@ export function LoginForm() {
 
   return (
     <div className="w-full">
-      <Tabs defaultValue="donor" className="w-full" onValueChange={setRole}>
+      <Tabs defaultValue="donor" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="donor">I'm a Donor</TabsTrigger>
           <TabsTrigger value="collector">I'm a Collector</TabsTrigger>
@@ -94,6 +93,7 @@ export function LoginForm() {
                         placeholder="m@example.com"
                         required
                         defaultValue="donor@example.com"
+                        suppressHydrationWarning
                     />
                 </div>
                 <div className="grid gap-2">
@@ -106,7 +106,7 @@ export function LoginForm() {
                             Forgot your password?
                         </Link>
                     </div>
-                    <Input id="password-donor" name="password" type="password" required defaultValue="password" />
+                    <Input id="password-donor" name="password" type="password" required defaultValue="password" suppressHydrationWarning />
                 </div>
                 <Button type="submit" className="w-full" disabled={isLoading}>
                     {isLoading ? "Logging in..." : "Login"}
@@ -124,6 +124,7 @@ export function LoginForm() {
                         placeholder="m@example.com"
                         required
                         defaultValue="collector@example.com"
+                        suppressHydrationWarning
                     />
                 </div>
                 <div className="grid gap-2">
@@ -136,7 +137,7 @@ export function LoginForm() {
                             Forgot your password?
                         </Link>
                     </div>
-                    <Input id="password-collector" name="password" type="password" required defaultValue="password" />
+                    <Input id="password-collector" name="password" type="password" required defaultValue="password" suppressHydrationWarning />
                 </div>
                 <Button type="submit" className="w-full" disabled={isLoading}>
                     {isLoading ? "Logging in..." : "Login"}
