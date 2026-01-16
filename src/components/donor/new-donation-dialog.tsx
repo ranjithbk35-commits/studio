@@ -35,7 +35,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const foodTypes: FoodType[] = ["cooked meals", "packaged goods", "raw ingredients", "beverages", "bakery"];
 const quantityUnits: QuantityUnit[] = ["kg", "plates", "servings", "packets"];
@@ -69,9 +69,19 @@ export function NewDonationDialog() {
       quality: "good",
       sourceType: "household",
       pickupAddress: "123 Main St, Anytown, 12345",
-      preferredTime: new Date().toISOString().slice(0, 16),
+      preferredTime: "",
+      specialInstructions: "",
+      image: undefined,
     },
   });
+
+  useEffect(() => {
+    // Set the preferredTime to the user's current local time only on the client
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    const localISOString = now.toISOString().slice(0, 16);
+    form.setValue('preferredTime', localISOString);
+  }, [form.setValue]);
 
   function onSubmit(data: DonationFormValues) {
     console.log(data);
