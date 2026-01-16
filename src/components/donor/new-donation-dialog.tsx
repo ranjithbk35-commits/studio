@@ -8,7 +8,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,9 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
-import type { FoodQuality, FoodType, QuantityUnit, SourceType } from "@/lib/types";
-import { PlusCircle } from "lucide-react";
+import type { FoodQuality, FoodType, QuantityUnit, SourceType, Donation } from "@/lib/types";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -35,7 +32,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { format } from "date-fns";
 
 const foodTypes: FoodType[] = ["cooked meals", "packaged goods", "raw ingredients", "beverages", "bakery"];
 const quantityUnits: QuantityUnit[] = ["kg", "plates", "servings", "packets"];
@@ -57,63 +55,65 @@ const donationFormSchema = z.object({
 export type DonationFormValues = z.infer<typeof donationFormSchema>;
 
 interface NewDonationDialogProps {
-  onAddDonation: (data: DonationFormValues) => void;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  onSave: (data: DonationFormValues) => void;
+  donation: Donation | null;
 }
 
-export function NewDonationDialog({ onAddDonation }: NewDonationDialogProps) {
-  const { toast } = useToast();
-  const [open, setOpen] = useState(false);
-
+export function NewDonationDialog({ isOpen, onOpenChange, onSave, donation }: NewDonationDialogProps) {
   const form = useForm<DonationFormValues>({
     resolver: zodResolver(donationFormSchema),
-    defaultValues: {
-      foodType: "cooked meals",
-      quantity: 1,
-      unit: "plates",
-      quality: "good",
-      sourceType: "household",
-      pickupAddress: "123 Main St, Anytown, 12345",
-      preferredTime: "",
-      specialInstructions: "",
-      image: undefined,
-    },
   });
 
   useEffect(() => {
-    // Set the preferredTime to the user's current local time only on the client
-    if (open) {
-      const now = new Date();
-      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-      const localISOString = now.toISOString().slice(0, 16);
-      form.setValue('preferredTime', localISOString);
+    if (isOpen) {
+      if (donation) {
+        // Editing mode: populate form with donation data
+        form.reset({
+          foodType: donation.foodType,
+          quantity: donation.quantity,
+          unit: donation.unit,
+          quality: donation.quality,
+          sourceType: donation.sourceType,
+          pickupAddress: donation.pickupAddress.street,
+          // Format Date to 'yyyy-MM-ddTHH:mm'
+          preferredTime: format(donation.preferredTime, "yyyy-MM-dd'T'HH:mm"),
+          specialInstructions: donation.specialInstructions || "",
+          image: undefined, // Image cannot be pre-filled
+        });
+      } else {
+        // Creating mode: set defaults
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        const localISOString = now.toISOString().slice(0, 16);
+
+        form.reset({
+          foodType: "cooked meals",
+          quantity: 1,
+          unit: "plates",
+          quality: "good",
+          sourceType: "household",
+          pickupAddress: "123 Main St, Anytown, 12345",
+          preferredTime: localISOString,
+          specialInstructions: "",
+          image: undefined,
+        });
+      }
     }
-  }, [open, form]);
+  }, [isOpen, donation, form]);
 
   function onSubmit(data: DonationFormValues) {
-    onAddDonation(data);
-    toast({
-      title: "Donation Submitted!",
-      description: "Thank you for your generosity. Your donation is now pending.",
-    });
-    setOpen(false);
-    form.reset();
+    onSave(data);
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" className="h-8 gap-1">
-          <PlusCircle className="h-3.5 w-3.5" />
-          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-            New Donation
-          </span>
-        </Button>
-      </DialogTrigger>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-headline">Post a New Donation</DialogTitle>
+          <DialogTitle className="font-headline">{donation ? 'Edit Donation' : 'Post a New Donation'}</DialogTitle>
           <DialogDescription>
-            Fill out the details below to make your surplus food available for pickup.
+            {donation ? 'Update the details of your donation below.' : 'Fill out the details below to make your surplus food available for pickup.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -125,7 +125,7 @@ export function NewDonationDialog({ onAddDonation }: NewDonationDialogProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Food Type</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger><SelectValue placeholder="Select a food type" /></SelectTrigger>
                       </FormControl>
@@ -143,7 +143,7 @@ export function NewDonationDialog({ onAddDonation }: NewDonationDialogProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Food Quality</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger><SelectValue placeholder="Select the food's quality" /></SelectTrigger>
                       </FormControl>
@@ -174,7 +174,7 @@ export function NewDonationDialog({ onAddDonation }: NewDonationDialogProps) {
                         name="unit"
                         render={({ field }) => (
                         <FormItem className="w-1/3 self-end">
-                             <Select onValueChange={field.onChange} defaultValue={field.value}>
+                             <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                 </FormControl>
@@ -193,7 +193,7 @@ export function NewDonationDialog({ onAddDonation }: NewDonationDialogProps) {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>Source Type</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                             <SelectTrigger><SelectValue placeholder="Select a source type" /></SelectTrigger>
                         </FormControl>
@@ -247,13 +247,13 @@ export function NewDonationDialog({ onAddDonation }: NewDonationDialogProps) {
                     <FormItem>
                     <FormLabel>Photo (Optional)</FormLabel>
                     <FormControl><Input type="file" accept="image/*" onChange={(e) => field.onChange(e.target.files)} /></FormControl>
-                    <FormDescription>A photo helps collectors understand the donation.</FormDescription>
+                    <FormDescription>A photo helps collectors understand the donation. A new photo must be selected when editing.</FormDescription>
                     <FormMessage />
                     </FormItem>
                 )}
              />
             <DialogFooter>
-              <Button type="submit">Submit Donation</Button>
+              <Button type="submit">{donation ? 'Save Changes' : 'Submit Donation'}</Button>
             </DialogFooter>
           </form>
         </Form>
