@@ -1,14 +1,8 @@
 import Link from "next/link";
 import {
-  Bell,
   Home,
   LineChart,
-  Package,
-  PlusCircle,
-  Users,
 } from "lucide-react";
-
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,31 +12,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { UserNav } from "@/components/user-nav";
-import { mockUsers } from "@/lib/data";
 import Logo from "@/components/logo";
 import { HelpDialog } from "@/components/help-dialog";
-
-// This is a mock authentication check.
-// In a real app, this would involve checking a session cookie or token.
-const isAuthenticated = true; 
-
-// In a real app, you would get the user from the session.
-const currentUser = mockUsers.find(u => u.role === 'donor');
 
 export default function DonorLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-
-  // This is a mock redirect. In a real app, you would use next/navigation's redirect function
-  // if the user is not authenticated. For this example, we will just show the layout.
-  // if (!isAuthenticated) {
-  //   redirect('/auth/login?returnTo=/donor/dashboard');
-  // }
-  if (!currentUser) return <div>User not found</div>;
-
-
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-muted/40 md:block">
@@ -56,7 +33,7 @@ export default function DonorLayout({
             <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
               <Link
                 href="/donor/dashboard"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+                className="flex items-center gap-3 rounded-lg bg-muted px-3 py-2 text-primary transition-all hover:text-primary"
               >
                 <Home className="h-4 w-4" />
                 My Donations
@@ -94,7 +71,7 @@ export default function DonorLayout({
           <div className="w-full flex-1">
             {/* Can be used for a global search */}
           </div>
-          <UserNav user={currentUser} />
+          <UserNav />
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
           {children}

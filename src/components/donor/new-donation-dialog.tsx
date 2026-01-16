@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/form";
 import { useEffect } from "react";
 import { format } from "date-fns";
+import { Timestamp } from "firebase/firestore";
 
 const foodTypes: FoodType[] = ["cooked meals", "packaged goods", "raw ingredients", "beverages", "bakery"];
 const quantityUnits: QuantityUnit[] = ["kg", "plates", "servings", "packets"];
@@ -49,7 +50,6 @@ const donationFormSchema = z.object({
   pickupAddress: z.string().min(1, "Pickup address is required."),
   preferredTime: z.string().min(1, "Preferred pickup time is required."),
   specialInstructions: z.string().optional(),
-  image: z.any().optional(),
 });
 
 export type DonationFormValues = z.infer<typeof donationFormSchema>;
@@ -70,6 +70,10 @@ export function NewDonationDialog({ isOpen, onOpenChange, onSave, donation }: Ne
     if (isOpen) {
       if (donation) {
         // Editing mode: populate form with donation data
+        const preferredTime = donation.preferredTime instanceof Timestamp 
+            ? donation.preferredTime.toDate() 
+            : new Date(donation.preferredTime as string);
+        
         form.reset({
           foodType: donation.foodType,
           quantity: donation.quantity,
@@ -77,16 +81,15 @@ export function NewDonationDialog({ isOpen, onOpenChange, onSave, donation }: Ne
           quality: donation.quality,
           sourceType: donation.sourceType,
           pickupAddress: donation.pickupAddress.street,
-          // Format Date to 'yyyy-MM-ddTHH:mm'
-          preferredTime: format(new Date(donation.preferredTime), "yyyy-MM-dd'T'HH:mm"),
+          preferredTime: format(preferredTime, "yyyy-MM-dd'T'HH:mm"),
           specialInstructions: donation.specialInstructions || "",
-          image: undefined, // Image cannot be pre-filled
         });
       } else {
         // Creating mode: set defaults
         const now = new Date();
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-        const localISOString = now.toISOString().slice(0, 16);
+        now.setHours(now.getHours() + 1); // Default to one hour from now
+        now.setMinutes(0);
+        const localISOString = format(now, "yyyy-MM-dd'T'HH:mm");
 
         form.reset({
           foodType: "cooked meals",
@@ -97,11 +100,10 @@ export function NewDonationDialog({ isOpen, onOpenChange, onSave, donation }: Ne
           pickupAddress: "123 Main St, Anytown, 12345",
           preferredTime: localISOString,
           specialInstructions: "",
-          image: undefined,
         });
       }
     }
-  }, [isOpen, donation]);
+  }, [isOpen, donation, form]);
 
   function onSubmit(data: DonationFormValues) {
     onSave(data);
@@ -240,18 +242,6 @@ export function NewDonationDialog({ isOpen, onOpenChange, onSave, donation }: Ne
                 </FormItem>
               )}
             />
-             <FormField
-                control={form.control}
-                name="image"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Photo (Optional)</FormLabel>
-                    <FormControl><Input type="file" accept="image/*" onChange={(e) => field.onChange(e.target.files)} /></FormControl>
-                    <FormDescription>A photo helps collectors understand the donation. A new photo must be selected when editing.</FormDescription>
-                    <FormMessage />
-                    </FormItem>
-                )}
-             />
             <DialogFooter>
               <Button type="submit">{donation ? 'Save Changes' : 'Submit Donation'}</Button>
             </DialogFooter>

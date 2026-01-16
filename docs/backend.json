@@ -1,0 +1,192 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores public information about a user.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "donor",
+            "collector"
+          ]
+        },
+        "phone": {
+          "type": "string"
+        },
+        "address": {
+          "type": "object",
+          "properties": {
+            "street": {
+              "type": "string"
+            },
+            "city": {
+              "type": "string"
+            },
+            "zip": {
+              "type": "string"
+            },
+            "coordinates": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "lng": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "profileImageUrl": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "role",
+        "createdAt"
+      ]
+    },
+    "Donation": {
+      "title": "Donation",
+      "description": "Represents a food donation made by a donor.",
+      "type": "object",
+      "properties": {
+        "donorId": {
+          "type": "string"
+        },
+        "foodType": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "quality": {
+          "type": "string"
+        },
+        "sourceType": {
+          "type": "string"
+        },
+        "pickupAddress": {
+          "type": "object",
+          "properties": {
+            "street": {
+              "type": "string"
+            },
+            "city": {
+              "type": "string"
+            },
+            "zip": {
+              "type": "string"
+            },
+            "coordinates": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "lng": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ]
+            }
+          },
+          "required": [
+            "street",
+            "city",
+            "coordinates"
+          ]
+        },
+        "preferredTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "scheduled",
+            "collected",
+            "cancelled",
+            "expired"
+          ]
+        },
+        "collectorId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "specialInstructions": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "donorId",
+        "foodType",
+        "quantity",
+        "unit",
+        "quality",
+        "pickupAddress",
+        "preferredTime",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password"
+    ]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Stores user profile information."
+    },
+    "/donations/{donationId}": {
+      "schema": {
+        "$ref": "#/entities/Donation"
+      },
+      "description": "Collection of all food donations."
+    }
+  }
+}

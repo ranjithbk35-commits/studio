@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import type { Donation } from "@/lib/types";
-import { mockDonations } from "@/lib/data";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,38 +10,57 @@ import { formatDistanceToNow } from "date-fns";
 import { DonationMap } from "./donation-map";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { Truck } from "lucide-react";
+import { Loader2, Truck } from "lucide-react";
+import { useAuth, useCollection } from "@/firebase";
+import { collection, query, where, Timestamp } from "firebase/firestore";
+import { useMemoFirebase } from "@/hooks/use-memo-firebase";
+import { acceptDonation } from "@/lib/firebase/donations";
 
 function DonationCard({ donation, onSelect, isSelected }: { donation: Donation, onSelect: (id: string | null) => void, isSelected: boolean }) {
     const { toast } = useToast();
     const [timeAgo, setTimeAgo] = useState('');
+    const { user } = useAuth();
+    const [isAccepting, setIsAccepting] = useState(false);
 
     useEffect(() => {
-        // This effect runs only on the client
+        let interval: NodeJS.Timeout;
         if (donation.createdAt) {
-            setTimeAgo(formatDistanceToNow(new Date(donation.createdAt), { addSuffix: true }));
+            const date = donation.createdAt instanceof Timestamp ? donation.createdAt.toDate() : new Date(donation.createdAt as string);
+            setTimeAgo(formatDistanceToNow(date, { addSuffix: true }));
+            interval = setInterval(() => {
+                setTimeAgo(formatDistanceToNow(date, { addSuffix: true }));
+            }, 60000);
         }
-        const interval = setInterval(() => {
-            if (donation.createdAt) {
-                setTimeAgo(formatDistanceToNow(new Date(donation.createdAt), { addSuffix: true }));
-            }
-        }, 60000); // Update every minute
-
         return () => clearInterval(interval);
     }, [donation.createdAt]);
     
-    const handleAccept = (e: React.MouseEvent) => {
+    const handleAccept = async (e: React.MouseEvent) => {
         e.stopPropagation();
-        toast({
-            title: "Pickup Accepted!",
-            description: `You are now scheduled to pick up the donation from ${donation.pickupAddress.street}.`,
-        });
+        if (!user || !donation.id) return;
+        setIsAccepting(true);
+
+        try {
+            await acceptDonation(donation.id, user.uid);
+            toast({
+                title: "Pickup Accepted!",
+                description: `You are now scheduled to pick up the donation from ${donation.pickupAddress.street}.`,
+            });
+        } catch (error) {
+            console.error("Error accepting donation:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Could not accept the pickup. Please try again.",
+            });
+        } finally {
+            setIsAccepting(false);
+        }
     }
 
     return (
         <Card 
             className={cn("cursor-pointer hover:bg-secondary transition-colors", isSelected && "ring-2 ring-primary")}
-            onClick={() => onSelect(donation.donationId)}
+            onClick={() => onSelect(donation.id ?? null)}
         >
             <CardHeader>
                 <div className="flex justify-between items-start">
@@ -59,20 +77,26 @@ function DonationCard({ donation, onSelect, isSelected }: { donation: Donation, 
                 <p className="text-sm text-muted-foreground">Posted {timeAgo}</p>
             </CardContent>
             <CardFooter>
-                <Button className="w-full" onClick={handleAccept}>
-                    <Truck className="mr-2 h-4 w-4"/>
-                    Accept Pickup
+                <Button className="w-full" onClick={handleAccept} disabled={isAccepting}>
+                    {isAccepting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Truck className="mr-2 h-4 w-4"/>}
+                    {isAccepting ? "Accepting..." : "Accept Pickup"}
                 </Button>
             </CardFooter>
         </Card>
     );
 }
 
-
 export function DonationsView() {
+    const { firestore } = useAuth();
+    const donationsQuery = useMemoFirebase(
+        () => (firestore ? query(collection(firestore, "donations"), where("status", "==", "pending")) : null),
+        [firestore]
+    );
+    const { data: availableDonations, loading } = useCollection<Donation>(donationsQuery);
+
     const [selectedDonationId, setSelectedDonationId] = useState<string | null>(null);
     const [collectorLocation, setCollectorLocation] = useState<{lat: number; lng: number} | null>(null);
-    const availableDonations = mockDonations.filter(d => d.status === 'pending');
+    
 
     useEffect(() => {
         let watchId: number;
@@ -103,18 +127,14 @@ export function DonationsView() {
     }, []);
 
     const handleSelect = (id: string | null) => {
-        if (id === selectedDonationId) {
-            setSelectedDonationId(null);
-        } else {
-            setSelectedDonationId(id);
-        }
+        setSelectedDonationId(id => id === id ? null : id);
     }
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 h-full">
             <div className="lg:col-span-2 h-[400px] lg:h-full relative">
                 <DonationMap 
-                    donations={availableDonations} 
+                    donations={availableDonations || []} 
                     selectedDonationId={selectedDonationId}
                     onMarkerClick={(id) => handleSelect(id)}
                     collectorLocation={collectorLocation}
@@ -124,14 +144,22 @@ export function DonationsView() {
                 <ScrollArea className="h-[calc(100vh-150px)] lg:h-full">
                     <div className="p-4 space-y-4">
                         <h2 className="text-xl font-semibold px-2">Nearby</h2>
-                        {availableDonations.map((donation) => (
+                        {loading && (
+                            <div className="flex justify-center items-center h-64">
+                                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                            </div>
+                        )}
+                        {!loading && availableDonations && availableDonations.map((donation) => (
                            <DonationCard 
-                                key={donation.donationId} 
+                                key={donation.id} 
                                 donation={donation} 
                                 onSelect={handleSelect}
-                                isSelected={donation.donationId === selectedDonationId}
+                                isSelected={donation.id === selectedDonationId}
                            />
                         ))}
+                         {!loading && (!availableDonations || availableDonations.length === 0) && (
+                            <p className="p-4 text-center text-muted-foreground">No available donations right now.</p>
+                         )}
                     </div>
                 </ScrollArea>
             </div>

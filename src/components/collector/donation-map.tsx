@@ -19,7 +19,7 @@ function CollectorMarker({ collectorLocation }: { collectorLocation: { lat: numb
 
   useEffect(() => {
     if (map && collectorLocation && !centeredRef.current) {
-      map.moveCamera({ center: collectorLocation, zoom: 14 });
+      map.moveCamera({ center: collectorLocation, zoom: 12 });
       centeredRef.current = true;
     }
   }, [map, collectorLocation]);
@@ -56,7 +56,7 @@ export function DonationMap({ donations, selectedDonationId, onMarkerClick, coll
     );
   }
 
-  const defaultCenter = {
+  const defaultCenter = collectorLocation || {
     lat: 34.0522,
     lng: -118.2437,
   };
@@ -73,14 +73,14 @@ export function DonationMap({ donations, selectedDonationId, onMarkerClick, coll
       >
         {donations.map((donation) => (
           <AdvancedMarker
-            key={donation.donationId}
+            key={donation.id}
             position={donation.pickupAddress.coordinates}
-            onClick={() => onMarkerClick(donation.donationId)}
+            onClick={() => onMarkerClick(donation.id!)}
           >
             <Pin 
-                background={donation.donationId === selectedDonationId ? '#FFB347' : '#64B5F6'}
-                borderColor={donation.donationId === selectedDonationId ? '#c27c00' : '#005a9c'}
-                glyphColor={donation.donationId === selectedDonationId ? '#442600' : '#FFFFFF'}
+                background={donation.id === selectedDonationId ? '#FFB347' : '#64B5F6'}
+                borderColor={donation.id === selectedDonationId ? '#c27c00' : '#005a9c'}
+                glyphColor={donation.id === selectedDonationId ? '#442600' : '#FFFFFF'}
             />
           </AdvancedMarker>
         ))}

@@ -1,9 +1,6 @@
 import Link from "next/link";
 import {
-  Bell,
-  Home,
   Map,
-  Package,
   Settings,
   Truck,
 } from "lucide-react";
@@ -17,19 +14,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { UserNav } from "@/components/user-nav";
-import { mockUsers } from "@/lib/data";
 import Logo from "@/components/logo";
 import { SafetyDialog } from "@/components/safety-dialog";
-
-const currentUser = mockUsers.find(u => u.role === 'collector');
 
 export default function CollectorLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  if (!currentUser) return <div>User not found</div>;
-
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-muted/40 md:block">
@@ -50,7 +42,7 @@ export default function CollectorLayout({
               </Link>
               <Link
                 href="#"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+                className="flex items-center gap-3 rounded-lg bg-muted px-3 py-2 text-primary transition-all hover:text-primary"
               >
                 <Truck className="h-4 w-4" />
                 My Pickups
@@ -88,7 +80,7 @@ export default function CollectorLayout({
           <div className="w-full flex-1">
             {/* Can be used for a global search */}
           </div>
-          <UserNav user={currentUser} />
+          <UserNav />
         </header>
         <main className="flex flex-1 flex-col p-4 lg:p-6">
           {children}

@@ -11,26 +11,51 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import type { User } from "@/lib/types";
-import { LogOut, Settings, User as UserIcon } from "lucide-react";
+import { LogOut, Settings, User as UserIcon, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { SettingsDialog } from "./settings-dialog";
+import { useAuth, useDoc } from "@/firebase";
+import { signOutUser } from "@/lib/firebase/auth";
+import { useRouter } from "next/navigation";
+import { useMemoFirebase } from "@/hooks/use-memo-firebase";
+import { doc } from "firebase/firestore";
+import type { User } from "@/lib/types";
 
-interface UserNavProps {
-  user: User;
-}
+export function UserNav() {
+  const { user, firestore, loading: authLoading } = useAuth();
+  const router = useRouter();
 
-export function UserNav({ user }: UserNavProps) {
-  const avatarImage = PlaceHolderImages.find(p => p.id === (user.role === 'donor' ? 'avatar-donor' : 'avatar-collector'));
-  const fallback = user.fullName.charAt(0).toUpperCase();
+  const userProfileQuery = useMemoFirebase(
+    () => (firestore && user ? doc(firestore, "users", user.uid) : null),
+    [firestore, user]
+  );
+  const { data: userProfile, loading: profileLoading } = useDoc<User>(userProfileQuery);
+
+  const handleLogout = async () => {
+    await signOutUser();
+    router.push('/');
+  };
+  
+  if (authLoading || profileLoading) {
+    return <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />;
+  }
+
+  if (!user || !userProfile) {
+    return (
+      <Button asChild>
+        <Link href="/auth/login">Login</Link>
+      </Button>
+    )
+  }
+
+  const fallback = userProfile.fullName.charAt(0).toUpperCase();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src={avatarImage?.imageUrl} alt={user.fullName} />
+            {userProfile.profileImageUrl && <AvatarImage src={userProfile.profileImageUrl} alt={userProfile.fullName} />}
             <AvatarFallback>{fallback}</AvatarFallback>
           </Avatar>
         </Button>
@@ -38,9 +63,9 @@ export function UserNav({ user }: UserNavProps) {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.fullName}</p>
+            <p className="text-sm font-medium leading-none">{userProfile.fullName}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {user.email}
+              {userProfile.email}
             </p>
           </div>
         </DropdownMenuLabel>
@@ -58,11 +83,9 @@ export function UserNav({ user }: UserNavProps) {
           </SettingsDialog>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/">
-            <LogOut className="mr-2 h-4 w-4" />
-            <span>Log out</span>
-          </Link>
+        <DropdownMenuItem onClick={handleLogout}>
+          <LogOut className="mr-2 h-4 w-4" />
+          <span>Log out</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

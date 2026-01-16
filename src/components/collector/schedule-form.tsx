@@ -17,8 +17,11 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { schedulePickup, type SchedulePickupOutput } from "@/ai/flows/automated-pickup-scheduling"
-import { mockDonations, mockUsers } from "@/lib/data"
 import { Wand2 } from "lucide-react"
+import { useAuth, useCollection, useDoc } from "@/firebase"
+import { useMemoFirebase } from "@/hooks/use-memo-firebase"
+import { collection, doc, query, where, Timestamp } from "firebase/firestore"
+import { Donation, User } from "@/lib/types"
 
 const formSchema = z.object({
   donationId: z.string().min(1, "Please select a donation."),
@@ -27,24 +30,47 @@ const formSchema = z.object({
 export function ScheduleForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [result, setResult] = useState<SchedulePickupOutput | null>(null)
+  const { firestore } = useAuth();
+
+  const donationsQuery = useMemoFirebase(
+    () => (firestore ? query(collection(firestore, "donations"), where("status", "==", "pending")) : null),
+    [firestore]
+  );
+  const { data: donations } = useCollection<Donation>(donationsQuery);
+
+  const collectorsQuery = useMemoFirebase(
+    () => (firestore ? query(collection(firestore, "users"), where("role", "==", "collector")) : null),
+    [firestore]
+  );
+  const { data: collectors } = useCollection<User>(collectorsQuery);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-  })
+  });
+
+  const { data: selectedDonationForUser } = useDoc<User>(
+    useMemoFirebase(() => {
+        const selectedDonation = donations?.find(d => d.id === form.watch("donationId"))
+        if (!firestore || !selectedDonation) return null
+        return doc(firestore, 'users', selectedDonation.donorId)
+    }, [firestore, donations, form.watch("donationId")])
+  )
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true)
     setResult(null)
 
-    const selectedDonation = mockDonations.find(d => d.donationId === values.donationId);
-    if (!selectedDonation) return;
+    const selectedDonation = donations?.find(d => d.id === values.donationId);
+    if (!selectedDonation || !collectors || !selectedDonationForUser) return;
     
-    // In a real app, you would fetch available collectors.
-    const collectors = mockUsers.filter(u => u.role === 'collector');
+    const preferredTime = selectedDonation.preferredTime instanceof Timestamp 
+        ? selectedDonation.preferredTime.toDate() 
+        : new Date(selectedDonation.preferredTime as string);
 
     const input = {
         donationDetails: {
-            donationId: selectedDonation.donationId,
+            donationId: selectedDonation.id!,
             foodType: selectedDonation.foodType,
             quantity: selectedDonation.quantity,
             unit: selectedDonation.unit,
@@ -55,11 +81,10 @@ export function ScheduleForm() {
                 city: selectedDonation.pickupAddress.city,
                 coordinates: selectedDonation.pickupAddress.coordinates,
             },
-            preferredTime: selectedDonation.preferredTime.toISOString(),
+            preferredTime: preferredTime.toISOString(),
         },
         collectorAvailability: collectors.map(c => ({
             collectorId: c.uid,
-            // Mocking availability for demonstration
             availableTimes: [
                 new Date(Date.now() + 1 * 60 * 60 * 1000).toISOString(),
                 new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
@@ -105,8 +130,8 @@ export function ScheduleForm() {
                                     </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                        {mockDonations.filter(d => d.status === 'pending').map(d => (
-                                            <SelectItem key={d.donationId} value={d.donationId}>
+                                        {donations?.map(d => (
+                                            <SelectItem key={d.id} value={d.id!}>
                                                 {d.quantity} {d.unit} of {d.foodType} from {d.pickupAddress.street}
                                             </SelectItem>
                                         ))}
@@ -131,7 +156,7 @@ export function ScheduleForm() {
                     <CardContent className="space-y-4">
                     <div>
                         <h4 className="font-semibold">Assigned Collector:</h4>
-                        <p className="text-muted-foreground">{mockUsers.find(u=>u.uid === result.scheduledPickup.collectorId)?.fullName || result.scheduledPickup.collectorId}</p>
+                        <p className="text-muted-foreground">{collectors?.find(u=>u.uid === result.scheduledPickup.collectorId)?.fullName || result.scheduledPickup.collectorId}</p>
                     </div>
                     <div>
                         <h4 className="font-semibold">Scheduled Time:</h4>

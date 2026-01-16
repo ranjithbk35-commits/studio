@@ -1,3 +1,5 @@
+import { FieldValue, Timestamp } from "firebase/firestore";
+
 export type UserRole = "donor" | "collector";
 
 export interface User {
@@ -15,7 +17,7 @@ export interface User {
       lng: number;
     };
   };
-  createdAt: Date;
+  createdAt: FieldValue | Date;
   profileImageUrl: string;
 }
 
@@ -26,7 +28,7 @@ export type SourceType = "hotel" | "restaurant" | "household" | "event hall" | "
 export type QuantityUnit = "kg" | "plates" | "servings" | "packets";
 
 export interface Donation {
-  donationId: string;
+  id?: string; // Document ID from Firestore
   donorId: string;
   foodType: FoodType;
   quantity: number;
@@ -42,11 +44,11 @@ export interface Donation {
       lng: number;
     };
   };
-  preferredTime: Date;
+  preferredTime: Date | Timestamp | string;
   status: DonationStatus;
   collectorId: string | null;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: FieldValue | Date | Timestamp;
+  updatedAt: FieldValue | Date | Timestamp;
   images: string[];
   specialInstructions?: string;
 }

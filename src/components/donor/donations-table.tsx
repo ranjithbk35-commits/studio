@@ -20,14 +20,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -39,6 +31,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { format } from "date-fns";
 import type { Donation, DonationStatus } from "@/lib/types";
+import { Timestamp } from "firebase/firestore";
 
 const statusVariant: Record<DonationStatus, "default" | "secondary" | "destructive" | "outline"> = {
     pending: "secondary",
@@ -59,7 +52,10 @@ function DonationTableRow({ donation, onEdit, onCancelClick }: { donation: Donat
 
   useEffect(() => {
     if (donation.createdAt) {
-      setFormattedDate(format(new Date(donation.createdAt), "PPP"));
+      const date = donation.createdAt instanceof Timestamp 
+        ? donation.createdAt.toDate() 
+        : new Date(donation.createdAt as string);
+      setFormattedDate(format(date, "PPP"));
     }
   }, [donation.createdAt]);
 
@@ -125,8 +121,8 @@ export function DonationsTable({ donations, onEdit, onCancel }: DonationsTablePr
   };
 
   const handleConfirmCancel = () => {
-    if (donationToCancel) {
-      onCancel(donationToCancel.donationId);
+    if (donationToCancel && donationToCancel.id) {
+      onCancel(donationToCancel.id);
     }
     setCancelAlertOpen(false);
     setDonationToCancel(null);
@@ -185,7 +181,7 @@ export function DonationsTable({ donations, onEdit, onCancel }: DonationsTablePr
             <TableBody>
               {donations.map((donation) => (
                 <DonationTableRow 
-                  key={donation.donationId} 
+                  key={donation.id} 
                   donation={donation} 
                   onEdit={onEdit} 
                   onCancelClick={handleCancelClick} 

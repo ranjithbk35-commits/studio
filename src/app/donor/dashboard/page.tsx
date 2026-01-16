@@ -3,78 +3,65 @@
 import { useState } from "react";
 import { DonationsTable } from "@/components/donor/donations-table";
 import { NewDonationDialog, type DonationFormValues } from "@/components/donor/new-donation-dialog";
-import { mockDonations, mockUsers } from "@/lib/data";
-import type { Donation } from "@/lib/types";
+import type { Donation, User } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, List, Map as MapIcon } from "lucide-react";
+import { PlusCircle, List, Map as MapIcon, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DonorMap } from "@/components/donor/donor-map";
+import { useAuth, useCollection } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import { useMemoFirebase } from "@/hooks/use-memo-firebase";
+import { addDonation, updateDonation, cancelDonation } from "@/lib/firebase/donations";
+import { useDoc } from "@/firebase";
+import { doc } from "firebase/firestore";
 
 export default function DonorDashboard() {
-  const [donations, setDonations] = useState<Donation[]>(mockDonations);
+  const { user, firestore } = useAuth();
+  
+  const userProfileQuery = useMemoFirebase(
+    () => (firestore && user ? doc(firestore, "users", user.uid) : null),
+    [firestore, user]
+  );
+  const { data: userProfile } = useDoc<User>(userProfileQuery);
+
+  const donationsQuery = useMemoFirebase(
+    () => (firestore && user ? query(collection(firestore, "donations"), where("donorId", "==", user.uid)) : null),
+    [firestore, user]
+  );
+  const { data: donations, loading } = useCollection<Donation>(donationsQuery);
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingDonation, setEditingDonation] = useState<Donation | null>(null);
-  const currentUser = mockUsers.find(u => u.role === 'donor');
   const { toast } = useToast();
 
-  const handleSaveDonation = (data: DonationFormValues) => {
-    if (!currentUser) return;
+  const handleSaveDonation = async (data: DonationFormValues) => {
+    if (!user || !userProfile) return;
 
-    if (editingDonation) {
-      // Editing existing donation
-      const updatedDonation: Donation = {
-        ...editingDonation,
-        foodType: data.foodType,
-        quantity: data.quantity,
-        unit: data.unit,
-        quality: data.quality,
-        sourceType: data.sourceType,
-        pickupAddress: {
-          ...editingDonation.pickupAddress,
-          street: data.pickupAddress, 
-        },
-        preferredTime: new Date(data.preferredTime),
-        images: data.image && data.image.length > 0 ? [URL.createObjectURL(data.image[0])] : editingDonation.images,
-        specialInstructions: data.specialInstructions,
-        updatedAt: new Date(),
-      };
-      setDonations(donations.map(d => d.donationId === editingDonation.donationId ? updatedDonation : d));
+    try {
+      if (editingDonation) {
+        await updateDonation(editingDonation.id!, data);
+        toast({
+          title: "Donation Updated!",
+          description: "Your donation details have been saved.",
+        });
+      } else {
+        await addDonation(user.uid, userProfile.address, data);
+        toast({
+          title: "Donation Submitted!",
+          description: "Thank you for your generosity. Your donation is now pending.",
+        });
+      }
+      setIsDialogOpen(false);
+      setEditingDonation(null);
+    } catch (error) {
+      console.error("Error saving donation:", error);
       toast({
-        title: "Donation Updated!",
-        description: "Your donation details have been saved.",
-      });
-    } else {
-      // Adding new donation
-      const newDonation: Donation = {
-        donationId: `don${Date.now()}`,
-        donorId: currentUser.uid,
-        foodType: data.foodType,
-        quantity: data.quantity,
-        unit: data.unit,
-        quality: data.quality,
-        sourceType: data.sourceType,
-        pickupAddress: {
-          ...currentUser.address,
-          street: data.pickupAddress, 
-        },
-        preferredTime: new Date(data.preferredTime),
-        status: "pending",
-        collectorId: null,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        images: data.image && data.image.length > 0 ? [URL.createObjectURL(data.image[0])] : [],
-        specialInstructions: data.specialInstructions,
-      };
-      setDonations(prevDonations => [newDonation, ...prevDonations]);
-      toast({
-        title: "Donation Submitted!",
-        description: "Thank you for your generosity. Your donation is now pending.",
+        variant: "destructive",
+        title: "Error",
+        description: "Could not save the donation. Please try again.",
       });
     }
-
-    setIsDialogOpen(false);
-    setEditingDonation(null);
   };
 
   const handleEdit = (donation: Donation) => {
@@ -82,13 +69,22 @@ export default function DonorDashboard() {
     setIsDialogOpen(true);
   };
 
-  const handleCancel = (donationId: string) => {
-    setDonations(donations.map(d => d.donationId === donationId ? { ...d, status: 'cancelled', updatedAt: new Date() } : d));
-    toast({
-      variant: "destructive",
-      title: "Donation Cancelled",
-      description: "Your donation has been cancelled.",
-    });
+  const handleCancel = async (donationId: string) => {
+    try {
+      await cancelDonation(donationId);
+      toast({
+        variant: "destructive",
+        title: "Donation Cancelled",
+        description: "Your donation has been cancelled.",
+      });
+    } catch (error) {
+      console.error("Error cancelling donation:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not cancel the donation. Please try again.",
+      });
+    }
   };
 
   return (
@@ -125,12 +121,19 @@ export default function DonorDashboard() {
           <div
             className="flex flex-1 items-start justify-center rounded-lg border border-dashed shadow-sm h-full"
           >
-            <DonationsTable donations={donations} onEdit={handleEdit} onCancel={handleCancel} />
+            {loading && (
+              <div className="flex items-center justify-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              </div>
+            )}
+            {!loading && donations && (
+              <DonationsTable donations={donations} onEdit={handleEdit} onCancel={handleCancel} />
+            )}
           </div>
         </TabsContent>
         <TabsContent value="map" className="flex-1">
           <div className="rounded-lg border border-dashed shadow-sm h-full overflow-hidden">
-             <DonorMap donations={donations} />
+             <DonorMap donations={donations || []} />
           </div>
         </TabsContent>
       </Tabs>

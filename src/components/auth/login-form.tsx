@@ -7,22 +7,43 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { signInWithEmail } from "@/lib/firebase/auth";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { toast } = useToast();
   const [role, setRole] = useState("donor");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = (event: React.FormEvent) => {
+  const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    let returnTo = searchParams.get("returnTo");
+    setIsLoading(true);
 
-    if (!returnTo) {
-      returnTo = role === 'donor' ? '/donor/dashboard' : '/collector/dashboard';
+    const formData = new FormData(event.currentTarget);
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+
+    try {
+      await signInWithEmail(email, password);
+
+      let returnTo = searchParams.get("returnTo");
+      if (!returnTo) {
+        returnTo = role === 'donor' ? '/donor/dashboard' : '/collector/dashboard';
+      }
+      router.push(returnTo);
+
+    } catch (error: any) {
+      console.error("Login failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: "Invalid credentials. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
     }
-    
-    // For this mock, we assume the user is successfully logged in.
-    router.push(returnTo);
   };
 
   return (
@@ -35,9 +56,10 @@ export function LoginForm() {
         <TabsContent value="donor">
             <form onSubmit={handleLogin} className="grid gap-4 pt-4">
                 <div className="grid gap-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="email-donor">Email</Label>
                     <Input
-                        id="email"
+                        id="email-donor"
+                        name="email"
                         type="email"
                         placeholder="m@example.com"
                         required
@@ -54,23 +76,24 @@ export function LoginForm() {
                             Forgot your password?
                         </Link>
                     </div>
-                    <Input id="password-donor" type="password" required defaultValue="password" />
+                    <Input id="password-donor" name="password" type="password" required defaultValue="password" />
                 </div>
-                <Button type="submit" className="w-full">
-                    Login
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                    {isLoading ? "Logging in..." : "Login"}
                 </Button>
             </form>
         </TabsContent>
         <TabsContent value="collector">
              <form onSubmit={handleLogin} className="grid gap-4 pt-4">
                 <div className="grid gap-2">
-                    <Label htmlFor="phone">Phone Number</Label>
+                    <Label htmlFor="email-collector">Email</Label>
                     <Input
-                        id="phone"
-                        type="tel"
-                        placeholder="123-456-7890"
+                        id="email-collector"
+                        name="email"
+                        type="email"
+                        placeholder="m@example.com"
                         required
-                        defaultValue="098-765-4321"
+                        defaultValue="collector@example.com"
                     />
                 </div>
                 <div className="grid gap-2">
@@ -83,10 +106,10 @@ export function LoginForm() {
                             Forgot your password?
                         </Link>
                     </div>
-                    <Input id="password-collector" type="password" required defaultValue="password" />
+                    <Input id="password-collector" name="password" type="password" required defaultValue="password" />
                 </div>
-                <Button type="submit" className="w-full">
-                    Login
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                    {isLoading ? "Logging in..." : "Login"}
                 </Button>
             </form>
         </TabsContent>
