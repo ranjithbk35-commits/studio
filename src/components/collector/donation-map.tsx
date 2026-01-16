@@ -1,18 +1,45 @@
 "use client";
 
-import { APIProvider, Map, AdvancedMarker, Pin } from "@vis.gl/react-google-maps";
+import { APIProvider, Map, AdvancedMarker, Pin, useMap } from "@vis.gl/react-google-maps";
 import type { Donation } from "@/lib/types";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 
 interface DonationMapProps {
   donations: Donation[];
   selectedDonationId: string | null;
   onMarkerClick: (id: string) => void;
+  collectorLocation: { lat: number; lng: number } | null;
 }
 
-export function DonationMap({ donations, selectedDonationId, onMarkerClick }: DonationMapProps) {
+function CollectorMarker({ collectorLocation }: { collectorLocation: { lat: number; lng: number } | null }) {
+  const map = useMap();
+  const centeredRef = useRef(false);
+
+  useEffect(() => {
+    if (map && collectorLocation && !centeredRef.current) {
+      map.moveCamera({ center: collectorLocation, zoom: 14 });
+      centeredRef.current = true;
+    }
+  }, [map, collectorLocation]);
+
+  if (!collectorLocation) {
+    return null;
+  }
+
+  return (
+    <AdvancedMarker position={collectorLocation} title="Your Location">
+      <div className="relative flex h-6 w-6 items-center justify-center">
+        <div className="absolute h-full w-full animate-ping rounded-full bg-blue-400 opacity-75" />
+        <div className="relative h-3 w-3 rounded-full bg-blue-500" />
+      </div>
+    </AdvancedMarker>
+  );
+}
+
+
+export function DonationMap({ donations, selectedDonationId, onMarkerClick, collectorLocation }: DonationMapProps) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   if (!apiKey) {
@@ -57,6 +84,7 @@ export function DonationMap({ donations, selectedDonationId, onMarkerClick }: Do
             />
           </AdvancedMarker>
         ))}
+        <CollectorMarker collectorLocation={collectorLocation} />
       </Map>
     </APIProvider>
   );

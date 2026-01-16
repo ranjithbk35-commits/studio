@@ -18,9 +18,17 @@ function DonationCard({ donation, onSelect, isSelected }: { donation: Donation, 
     const [timeAgo, setTimeAgo] = useState('');
 
     useEffect(() => {
+        // This effect runs only on the client
         if (donation.createdAt) {
             setTimeAgo(formatDistanceToNow(new Date(donation.createdAt), { addSuffix: true }));
         }
+        const interval = setInterval(() => {
+            if (donation.createdAt) {
+                setTimeAgo(formatDistanceToNow(new Date(donation.createdAt), { addSuffix: true }));
+            }
+        }, 60000); // Update every minute
+
+        return () => clearInterval(interval);
     }, [donation.createdAt]);
     
     const handleAccept = (e: React.MouseEvent) => {
@@ -63,7 +71,36 @@ function DonationCard({ donation, onSelect, isSelected }: { donation: Donation, 
 
 export function DonationsView() {
     const [selectedDonationId, setSelectedDonationId] = useState<string | null>(null);
+    const [collectorLocation, setCollectorLocation] = useState<{lat: number; lng: number} | null>(null);
     const availableDonations = mockDonations.filter(d => d.status === 'pending');
+
+    useEffect(() => {
+        let watchId: number;
+        if (navigator.geolocation) {
+            watchId = navigator.geolocation.watchPosition(
+                (position) => {
+                    setCollectorLocation({
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude,
+                    });
+                },
+                (error) => {
+                    console.error("Error getting user location:", error);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 5000,
+                    maximumAge: 0,
+                }
+            );
+        }
+
+        return () => {
+            if (watchId && navigator.geolocation) {
+                navigator.geolocation.clearWatch(watchId);
+            }
+        };
+    }, []);
 
     const handleSelect = (id: string | null) => {
         if (id === selectedDonationId) {
@@ -80,6 +117,7 @@ export function DonationsView() {
                     donations={availableDonations} 
                     selectedDonationId={selectedDonationId}
                     onMarkerClick={(id) => handleSelect(id)}
+                    collectorLocation={collectorLocation}
                 />
             </div>
             <div className="lg:col-span-1 h-full">
