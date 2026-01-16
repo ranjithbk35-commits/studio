@@ -103,6 +103,7 @@ export default function DonorDashboard() {
                 onOpenChange={setIsDialogOpen}
                 onSave={handleSaveDonation}
                 donation={editingDonation}
+                userAddress={userProfile?.address}
             />
         </div>
       </div>

@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { FoodQuality, FoodType, QuantityUnit, SourceType, Donation } from "@/lib/types";
+import type { FoodQuality, FoodType, QuantityUnit, SourceType, Donation, User } from "@/lib/types";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -59,9 +59,10 @@ interface NewDonationDialogProps {
   onOpenChange: (isOpen: boolean) => void;
   onSave: (data: DonationFormValues) => void;
   donation: Donation | null;
+  userAddress?: User['address'] | null;
 }
 
-export function NewDonationDialog({ isOpen, onOpenChange, onSave, donation }: NewDonationDialogProps) {
+export function NewDonationDialog({ isOpen, onOpenChange, onSave, donation, userAddress }: NewDonationDialogProps) {
   const form = useForm<DonationFormValues>({
     resolver: zodResolver(donationFormSchema),
   });
@@ -97,13 +98,13 @@ export function NewDonationDialog({ isOpen, onOpenChange, onSave, donation }: Ne
           unit: "plates",
           quality: "good",
           sourceType: "household",
-          pickupAddress: "123 Main St, Anytown, 12345",
+          pickupAddress: userAddress?.street || "",
           preferredTime: localISOString,
           specialInstructions: "",
         });
       }
     }
-  }, [isOpen, donation, form]);
+  }, [isOpen, donation, form, userAddress]);
 
   function onSubmit(data: DonationFormValues) {
     onSave(data);
