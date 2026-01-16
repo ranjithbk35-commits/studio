@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-image-1",
+      "description": "A diverse group of volunteers sorting through food donations at a community center.",
+      "imageUrl": "https://images.unsplash.com/photo-1593113616828-6f22bca04804?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxmb29kJTIwZG9uYXRpb258ZW58MHx8fHwxNzY4NDc0NjkwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "food donation"
+    },
+    {
+      "id": "hero-image-2",
+      "description": "A smiling volunteer handing a bag of groceries to a grateful family.",
+      "imageUrl": "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjb21tdW5pdHklMjBzZXJ2aWNlfGVufDB8fHx8MTc2ODU1OTI4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "community service"
+    },
+    {
+      "id": "avatar-donor",
+      "description": "Profile picture for a donor user.",
+      "imageUrl": "https://images.unsplash.com/photo-1623605931891-d5b95ee98459?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb24lMjBzbWlsaW5nfGVufDB8fHx8MTc2ODUzODcwMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person smiling"
+    },
+    {
+      "id": "avatar-collector",
+      "description": "Profile picture for a collector user.",
+      "imageUrl": "https://images.unsplash.com/photo-1542596594-649edbc13630?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb24lMjBoYXBweXxlbnwwfHx8fDE3Njg0NzM0NjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person happy"
+    },
+    {
+      "id": "donation-cooked-meal",
+      "description": "A freshly prepared cooked meal in a container.",
+      "imageUrl": "https://images.unsplash.com/photo-1767974822929-ba6e6b909365?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjb29rZWQlMjBtZWFsfGVufDB8fHx8MTc2ODU1OTI4OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cooked meal"
+    },
+    {
+      "id": "donation-packaged-goods",
+      "description": "A collection of various packaged goods like cans and boxes.",
+      "imageUrl": "https://images.unsplash.com/photo-1593969430155-d2b315c03c6d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2FubmVkJTIwZm9vZHxlbnwwfHx8fDE3Njg1NTkyODh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "canned food"
+    },
+    {
+      "id": "donation-raw-ingredients",
+      "description": "Fresh vegetables and other raw ingredients.",
+      "imageUrl": "https://images.unsplash.com/photo-1568158958563-c13c713d69f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxmcmVzaCUyMHZlZ2V0YWJsZXN8ZW58MHx8fHwxNzY4NDczMTk5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fresh vegetables"
+    },
+    {
+      "id": "login-background",
+      "description": "A background image for the login page, showing a collage of food items.",
+      "imageUrl": "https://images.unsplash.com/photo-1662211332151-7e22b88ae260?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxmb29kJTIwY29sbGFnZXxlbnwwfHx8fDE3Njg1NTkyODl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "food collage"
+    }
+  ]
 }
