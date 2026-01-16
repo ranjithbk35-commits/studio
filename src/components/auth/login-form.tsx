@@ -102,7 +102,7 @@ export function LoginForm() {
               </div>
               <Input id="password" name="password" type="password" required suppressHydrationWarning={true} />
           </div>
-          <Button type="submit" className="w-full" disabled={isLoading}>
+          <Button type="submit" className="w-full" disabled={isLoading} suppressHydrationWarning={true}>
               {isLoading ? "Logging in..." : "Login"}
           </Button>
       </form>
