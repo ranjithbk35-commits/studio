@@ -172,7 +172,9 @@
   },
   "auth": {
     "providers": [
-      "password"
+      "password",
+      "google.com",
+      "twitter.com"
     ]
   },
   "firestore": {
