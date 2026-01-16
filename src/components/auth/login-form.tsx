@@ -5,7 +5,6 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { signInWithEmail } from "@/lib/firebase/auth";
@@ -62,7 +61,9 @@ export function LoginForm() {
     } catch (error: any) {
       console.error("Login failed:", error);
       let description = "Invalid credentials. Please try again.";
-      if (error.message === "User profile not found.") {
+      if (error.code === 'auth/invalid-credential') {
+        description = "Invalid email or password. Please try again.";
+      } else if (error.message === "User profile not found.") {
         description = "Your user profile could not be found. Please contact support.";
       }
       toast({
@@ -77,74 +78,33 @@ export function LoginForm() {
 
   return (
     <div className="w-full">
-      <Tabs defaultValue="donor" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="donor">I'm a Donor</TabsTrigger>
-          <TabsTrigger value="collector">I'm a Collector</TabsTrigger>
-        </TabsList>
-        <TabsContent value="donor">
-            <form onSubmit={handleLogin} className="grid gap-4 pt-4">
-                <div className="grid gap-2">
-                    <Label htmlFor="email-donor">Email</Label>
-                    <Input
-                        id="email-donor"
-                        name="email"
-                        type="email"
-                        placeholder="m@example.com"
-                        required
-                        defaultValue="donor@example.com"
-                        suppressHydrationWarning
-                    />
-                </div>
-                <div className="grid gap-2">
-                    <div className="flex items-center">
-                        <Label htmlFor="password-donor">Password</Label>
-                        <Link
-                            href="#"
-                            className="ml-auto inline-block text-sm underline"
-                        >
-                            Forgot your password?
-                        </Link>
-                    </div>
-                    <Input id="password-donor" name="password" type="password" required defaultValue="password" suppressHydrationWarning />
-                </div>
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? "Logging in..." : "Login"}
-                </Button>
-            </form>
-        </TabsContent>
-        <TabsContent value="collector">
-             <form onSubmit={handleLogin} className="grid gap-4 pt-4">
-                <div className="grid gap-2">
-                    <Label htmlFor="email-collector">Email</Label>
-                    <Input
-                        id="email-collector"
-                        name="email"
-                        type="email"
-                        placeholder="m@example.com"
-                        required
-                        defaultValue="collector@example.com"
-                        suppressHydrationWarning
-                    />
-                </div>
-                <div className="grid gap-2">
-                    <div className="flex items-center">
-                        <Label htmlFor="password-collector">Password</Label>
-                        <Link
-                            href="#"
-                            className="ml-auto inline-block text-sm underline"
-                        >
-                            Forgot your password?
-                        </Link>
-                    </div>
-                    <Input id="password-collector" name="password" type="password" required defaultValue="password" suppressHydrationWarning />
-                </div>
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? "Logging in..." : "Login"}
-                </Button>
-            </form>
-        </TabsContent>
-      </Tabs>
+      <form onSubmit={handleLogin} className="grid gap-4 pt-4">
+          <div className="grid gap-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="m@example.com"
+                  required
+              />
+          </div>
+          <div className="grid gap-2">
+              <div className="flex items-center">
+                  <Label htmlFor="password">Password</Label>
+                  <Link
+                      href="#"
+                      className="ml-auto inline-block text-sm underline"
+                  >
+                      Forgot your password?
+                  </Link>
+              </div>
+              <Input id="password" name="password" type="password" required />
+          </div>
+          <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? "Logging in..." : "Login"}
+          </Button>
+      </form>
       
       <div className="mt-4 text-center text-sm">
         Don&apos;t have an account?{" "}
