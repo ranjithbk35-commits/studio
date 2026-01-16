@@ -14,7 +14,7 @@ export const mockUsers: User[] = [
       zip: '12345',
       coordinates: { lat: 34.0522, lng: -118.2437 }
     },
-    createdAt: new Date(),
+    createdAt: new Date('2024-07-10T09:00:00Z'),
     profileImageUrl: PlaceHolderImages.find(p => p.id === 'avatar-donor')?.imageUrl || ''
   },
   {
@@ -29,7 +29,7 @@ export const mockUsers: User[] = [
       zip: '12345',
       coordinates: { lat: 34.055, lng: -118.25 }
     },
-    createdAt: new Date(),
+    createdAt: new Date('2024-07-11T11:30:00Z'),
     profileImageUrl: PlaceHolderImages.find(p => p.id === 'avatar-collector')?.imageUrl || ''
   }
 ];
@@ -44,11 +44,11 @@ export const mockDonations: Donation[] = [
     quality: 'good',
     sourceType: 'restaurant',
     pickupAddress: { street: '123 Flavor St', city: 'Foodville', zip: '54321', coordinates: { lat: 34.06, lng: -118.25 } },
-    preferredTime: new Date(new Date().getTime() + 2 * 60 * 60 * 1000), // 2 hours from now
+    preferredTime: new Date('2024-07-28T18:00:00Z'),
     status: 'pending',
     collectorId: null,
-    createdAt: new Date(new Date().getTime() - 24 * 60 * 60 * 1000), // 1 day ago
-    updatedAt: new Date(),
+    createdAt: new Date('2024-07-27T14:30:00Z'),
+    updatedAt: new Date('2024-07-27T14:30:00Z'),
     images: [PlaceHolderImages.find(p => p.id === 'donation-cooked-meal')?.imageUrl || ''],
     specialInstructions: 'Handle with care, containers are hot.'
   },
@@ -61,11 +61,11 @@ export const mockDonations: Donation[] = [
     quality: 'excellent/fresh',
     sourceType: 'hotel',
     pickupAddress: { street: '456 Grocer Ave', city: 'Foodville', zip: '54321', coordinates: { lat: 34.04, lng: -118.26 } },
-    preferredTime: new Date(new Date().getTime() + 4 * 60 * 60 * 1000), // 4 hours from now
+    preferredTime: new Date('2024-07-28T20:00:00Z'),
     status: 'pending',
     collectorId: null,
-    createdAt: new Date(new Date().getTime() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
-    updatedAt: new Date(),
+    createdAt: new Date('2024-07-26T10:00:00Z'),
+    updatedAt: new Date('2024-07-26T10:00:00Z'),
     images: [PlaceHolderImages.find(p => p.id === 'donation-packaged-goods')?.imageUrl || ''],
   },
   {
@@ -77,11 +77,11 @@ export const mockDonations: Donation[] = [
     quality: 'average',
     sourceType: 'household',
     pickupAddress: { street: '789 Garden Way', city: 'Foodville', zip: '54321', coordinates: { lat: 34.07, lng: -118.23 } },
-    preferredTime: new Date(new Date().getTime() + 1 * 60 * 60 * 1000), // 1 hour from now
+    preferredTime: new Date('2024-07-28T17:00:00Z'),
     status: 'scheduled',
     collectorId: 'collector456',
-    createdAt: new Date(new Date().getTime() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
-    updatedAt: new Date(),
+    createdAt: new Date('2024-07-25T11:00:00Z'),
+    updatedAt: new Date('2024-07-27T09:00:00Z'),
     images: [PlaceHolderImages.find(p => p.id === 'donation-raw-ingredients')?.imageUrl || ''],
   },
   {
@@ -93,11 +93,11 @@ export const mockDonations: Donation[] = [
     quality: 'must be consumed soon',
     sourceType: 'catering service',
     pickupAddress: { street: '101 Pastry Lane', city: 'Foodville', zip: '54321', coordinates: { lat: 34.05, lng: -118.28 } },
-    preferredTime: new Date(new Date().getTime() + 30 * 60 * 1000), // 30 mins from now
+    preferredTime: new Date('2024-07-28T16:30:00Z'),
     status: 'pending',
     collectorId: null,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: new Date('2024-07-28T15:00:00Z'),
+    updatedAt: new Date('2024-07-28T15:00:00Z'),
     images: [],
     specialInstructions: 'Fragile items.',
   },
@@ -110,11 +110,11 @@ export const mockDonations: Donation[] = [
     quality: 'good',
     sourceType: 'restaurant',
     pickupAddress: { street: '234 Eatery Blvd', city: 'Foodville', zip: '54321', coordinates: { lat: 34.045, lng: -118.245 } },
-    preferredTime: new Date(new Date().getTime() + 3 * 60 * 60 * 1000), // 3 hours from now
+    preferredTime: new Date('2024-07-24T19:00:00Z'),
     status: 'collected',
     collectorId: 'collector456',
-    createdAt: new Date(new Date().getTime() - 4 * 24 * 60 * 60 * 1000), // 4 days ago
-    updatedAt: new Date(new Date().getTime() - 24 * 60 * 60 * 1000), // 1 day ago
+    createdAt: new Date('2024-07-24T12:00:00Z'),
+    updatedAt: new Date('2024-07-24T18:00:00Z'),
     images: [PlaceHolderImages.find(p => p.id === 'donation-cooked-meal')?.imageUrl || ''],
   },
 ];
