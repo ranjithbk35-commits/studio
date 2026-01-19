@@ -23,7 +23,7 @@ export default function DonorDashboard() {
     () => (firestore && user ? doc(firestore, "users", user.uid) : null),
     [firestore, user]
   );
-  const { data: userProfile } = useDoc<User>(userProfileQuery);
+  const { data: userProfile, loading: profileLoading } = useDoc<User>(userProfileQuery);
 
   const donationsQuery = useMemoFirebase(
     () => (firestore && user ? query(collection(firestore, "donations"), where("donorId", "==", user.uid)) : null),
@@ -54,12 +54,12 @@ export default function DonorDashboard() {
       }
       setIsDialogOpen(false);
       setEditingDonation(null);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error saving donation:", error);
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Could not save the donation. Please try again.",
+        description: error.message || "Could not save the donation. Please try again.",
       });
     }
   };
@@ -92,8 +92,8 @@ export default function DonorDashboard() {
       <div className="flex items-center">
         <h1 className="text-lg font-semibold md:text-2xl font-headline">My Donations</h1>
         <div className="ml-auto flex items-center gap-2">
-            <Button size="sm" className="h-8 gap-1" onClick={() => { setEditingDonation(null); setIsDialogOpen(true); }}>
-                <PlusCircle className="h-3.5 w-3.5" />
+            <Button size="sm" className="h-8 gap-1" onClick={() => { setEditingDonation(null); setIsDialogOpen(true); }} disabled={profileLoading}>
+                {profileLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <PlusCircle className="h-3.5 w-3.5" />}
                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                     New Donation
                 </span>

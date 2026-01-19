@@ -13,9 +13,15 @@ const donationsCollection = collection(firebaseDb, 'donations');
 
 export async function addDonation(
   donorId: string,
-  donorAddress: User['address'],
+  donorAddress: User['address'] | null | undefined,
   data: DonationFormValues,
 ) {
+  if (!donorAddress || !donorAddress.city || !donorAddress.coordinates) {
+    throw new Error(
+      'Your profile is missing address details. Please update your address to make a donation.'
+    );
+  }
+
   return addDoc(donationsCollection, {
     donorId,
     foodType: data.foodType,
@@ -24,8 +30,10 @@ export async function addDonation(
     quality: data.quality,
     sourceType: data.sourceType,
     pickupAddress: {
-      ...donorAddress, // Assume same as donor for now
-      street: data.pickupAddress, // But allow override
+      street: data.pickupAddress,
+      city: donorAddress.city,
+      zip: donorAddress.zip || '',
+      coordinates: donorAddress.coordinates,
     },
     preferredTime: new Date(data.preferredTime),
     status: 'pending',
